@@ -1,21 +1,16 @@
 import 'package:flutter/material.dart';
-import '../data/flashcard.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/flashcard.dart';
 import '../models/genre.dart';
+import '../providers.dart';
 
-class CardListPage extends StatefulWidget {
+class CardListPage extends ConsumerWidget {
   const CardListPage({
     super.key,
     required this.genre
   });
 
   final Genre genre;
-
-  @override
-  _CardListState createState() => _CardListState();
-}
-
-class _CardListState extends State<CardListPage> {
 
   void activateModal(BuildContext context, Flashcard content) {
     showDialog(
@@ -47,15 +42,16 @@ class _CardListState extends State<CardListPage> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
 
+    final flashcardList = ref.watch(flashcardProvider);
     final shownList = flashcardList.where(
-      (card) => card.genre.id == widget.genre.id
+      (card) => card.genre.id == genre.id
     ).toList();
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.genre.title),
+        title: Text(genre.title),
       ),
 
       body: ListView.builder(
@@ -77,7 +73,7 @@ class _CardListState extends State<CardListPage> {
         onPressed: () {
           Navigator.of(context).pushNamed(
             '/card_add',
-            arguments: widget.genre,
+            arguments: genre,
           );
         },
         child: const Icon(Icons.add),
