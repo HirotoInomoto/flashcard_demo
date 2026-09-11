@@ -4,8 +4,6 @@ import '../models/flashcard.dart';
 import '../models/genre.dart';
 import '../providers.dart';
 
-// import '../data/flashcard.dart';
-
 class CardListPage extends ConsumerWidget {
   const CardListPage({
     super.key,
@@ -46,30 +44,40 @@ class CardListPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
 
-    final flashcardList = ref.watch(flashcardProvider);
-
-    final shownList = flashcardList.where(
-      (card) => card.genre.id == genre.id
-    ).toList();
+    final flashcardListAsync = ref.watch(flashcardProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(genre.title),
       ),
 
-      body: ListView.builder(
-        itemCount: shownList.length,
-        itemBuilder: (context, index) => Card(
-          child: ListTile(
-            title: Text(shownList[index].question),
-            onTap: () {
-              activateModal(
-                context,
-                shownList[index]
-              );
-            },
-          ),
+      body: flashcardListAsync.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(),
         ),
+        error: (err, stack) => Center(
+          child: Text('エラーが発生しました: $err'),
+        ),
+        data: (flashcardList) {
+          final shownList = flashcardList.where(
+            (card) => card.genre.id == genre.id
+          ).toList();
+
+          return ListView.builder(
+            itemCount: shownList.length,
+            itemBuilder: (context, index) => Card(
+              child: ListTile(
+                title: Text(shownList[index].question),
+                onTap: () {
+                  activateModal(
+                    context,
+                    shownList[index]
+                  );
+                },
+              ),
+            ),
+          );
+        },
       ),
 
       floatingActionButton: FloatingActionButton(
