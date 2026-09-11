@@ -134,7 +134,9 @@ class _CardAddState extends ConsumerState<CardAddPage> {
                         genre,
                       );
                       // データベースの変更をプロバイダに伝え、再取得を行う
-                      ref.invalidate(flashcardProvider);
+                      ref
+                        ..invalidate(flashcardProvider)
+                        ..invalidate(flashcardsByGenreProvider(genre.id));
                       if (!context.mounted) return;
                       Navigator.of(context).pop();
                     }

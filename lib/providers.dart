@@ -11,3 +11,9 @@ final genreProvider = Provider<List<Genre>>((ref) => genreList);
 final flashcardProvider = FutureProvider<List<Flashcard>>(
   (ref) => FlashcardDatabase().getFlashcards(),
 );
+
+// ジャンルごとのカード一覧は、ジャンルの id を受け取る .family 修飾子を用いて管理する
+final flashcardsByGenreProvider =
+    FutureProvider.family<List<Flashcard>, int>(
+  (ref, genreId) => FlashcardDatabase().getFlashcardsByGenre(genreId),
+);

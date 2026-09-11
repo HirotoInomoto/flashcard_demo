@@ -37,6 +37,20 @@ class FlashcardDatabase {
 
   Future<List<Flashcard>> getFlashcards() async {
     final List<Map<String, dynamic>> rows = await database.query('Flashcard');
+    return _rowsToFlashcards(rows);
+  }
+
+  // 特定のジャンルに属するカードのみを取得する
+  Future<List<Flashcard>> getFlashcardsByGenre(int genreId) async {
+    final List<Map<String, dynamic>> rows = await database.query(
+      'Flashcard',
+      where: 'genreId = ?',
+      whereArgs: [genreId],
+    );
+    return _rowsToFlashcards(rows);
+  }
+
+  List<Flashcard> _rowsToFlashcards(List<Map<String, dynamic>> rows) {
     return rows.map((row) {
       final genre = genreList.firstWhere(
         (genre) => genre.id == row['genreId'],
