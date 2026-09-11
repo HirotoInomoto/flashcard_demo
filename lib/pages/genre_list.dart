@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../providers.dart';
+import '../data/genre.dart';
 
-class GenreListPage extends ConsumerWidget {
+class GenreListPage extends StatelessWidget {
   const GenreListPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final genreList = ref.watch(genreProvider);
-
+  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('ジャンル一覧'),

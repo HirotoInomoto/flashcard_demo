@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../data/flashcard.dart';
+import '../data/genre.dart';
+import '../models/flashcard.dart';
 import '../models/genre.dart';
-import '../providers.dart';
 
-class CardAddPage extends ConsumerStatefulWidget {
+class CardAddPage extends StatefulWidget {
   const CardAddPage({
     super.key,
     required this.genre
@@ -12,10 +13,10 @@ class CardAddPage extends ConsumerStatefulWidget {
   final Genre genre;
 
   @override
-  ConsumerState<CardAddPage> createState() => _CardAddState();
+  _CardAddState createState() => _CardAddState();
 }
 
-class _CardAddState extends ConsumerState<CardAddPage> {
+class _CardAddState extends State<CardAddPage> {
   final formKey = GlobalKey<FormState>();
   final questionFormKey = GlobalKey<FormFieldState<String>>();
   final answerFormKey = GlobalKey<FormFieldState<String>>();
@@ -27,10 +28,20 @@ class _CardAddState extends ConsumerState<CardAddPage> {
     selectedValue = widget.genre.id;
   }
 
+  void addCard(String question, String answer, Genre genre) {
+    flashcardList.add(
+      Flashcard(
+        id: flashcardList.length,
+        question: question,
+        answer: answer,
+        genre: genre,
+      )
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
 
-    final genreList = ref.watch(genreProvider);
     final dropdownMenuItemList = <DropdownMenuItem<int>>[];
 
     for (var i = 0; i < genreList.length; i++) {
@@ -127,11 +138,7 @@ class _CardAddState extends ConsumerState<CardAddPage> {
                       final question = questionFormKey.currentState!.value!;
                       final answer = answerFormKey.currentState!.value!;
                       final genre = genreList[selectedValue];
-                      ref.read(flashcardProvider.notifier).addCard(
-                        question,
-                        answer,
-                        genre,
-                      );
+                      addCard(question, answer, genre);
                       Navigator.of(context).pop();
                     }
                   },
