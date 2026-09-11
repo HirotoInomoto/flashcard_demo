@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import '../data/flashcard.dart';
-import '../data/genre.dart';
-import '../models/flashcard.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/genre.dart';
+import '../providers.dart';
 
-class CardAddPage extends StatefulWidget {
+class CardAddPage extends ConsumerStatefulWidget {
   const CardAddPage({
     super.key,
     required this.genre
@@ -13,10 +12,11 @@ class CardAddPage extends StatefulWidget {
   final Genre genre;
 
   @override
-  _CardAddState createState() => _CardAddState();
+  ConsumerState<CardAddPage> createState() => _CardAddState();
 }
 
-class _CardAddState extends State<CardAddPage> {
+// ConsumerState に修正
+class _CardAddState extends ConsumerState<CardAddPage> {
   final formKey = GlobalKey<FormState>();
   final questionFormKey = GlobalKey<FormFieldState<String>>();
   final answerFormKey = GlobalKey<FormFieldState<String>>();
@@ -28,30 +28,16 @@ class _CardAddState extends State<CardAddPage> {
     selectedValue = widget.genre.id;
   }
 
-  void addCard(String question, String answer, Genre genre) {
-    flashcardList.add(
-      Flashcard(
-        id: flashcardList.length,
-        question: question,
-        answer: answer,
-        genre: genre,
-      )
-    );
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) { // WidgetRef は書かないでよい
 
-    final dropdownMenuItemList = <DropdownMenuItem<int>>[];
-
-    for (var i = 0; i < genreList.length; i++) {
-      dropdownMenuItemList.add(
-        DropdownMenuItem(
-          value: genreList[i].id,
-          child: Text(genreList[i].title)
-        )
+    final genreList = ref.watch(genreProvider);
+    final dropdownMenuItemList = genreList.map((genre) {
+      return DropdownMenuItem(
+        value: genre.id,
+        child: Text(genre.title),
       );
-    }
+    }).toList();
 
     return Scaffold(
 
@@ -137,8 +123,15 @@ class _CardAddState extends State<CardAddPage> {
                     if (formKey.currentState!.validate()) {
                       final question = questionFormKey.currentState!.value!;
                       final answer = answerFormKey.currentState!.value!;
-                      final genre = genreList[selectedValue];
-                      addCard(question, answer, genre);
+                      final genre = genreList.firstWhere(
+                        (genre) => genre.id == selectedValue,
+                      );
+                      // NotifierProvider 経由でカードを追加する
+                      ref.read(flashcardProvider.notifier).addCard(
+                        question,
+                        answer,
+                        genre,
+                      );
                       Navigator.of(context).pop();
                     }
                   },
